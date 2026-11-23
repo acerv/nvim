@@ -36,6 +36,7 @@ return {
         'rst',
         'toml',
       }
+      vim.schedule(function()
       local installed = require('nvim-treesitter').get_installed()
       local to_install = vim
         .iter(ensure_installed)
@@ -46,6 +47,7 @@ return {
       if #to_install > 0 then
         require('nvim-treesitter').install(to_install)
       end
+      end)
     end,
   },
   {

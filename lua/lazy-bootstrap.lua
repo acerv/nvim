@@ -24,6 +24,8 @@ require('lazy').setup({
   { import = 'plugins' },
 }, {
   defaults = { version = '*' },
+  checker = { enabled = false },
+  change_detection = { enabled = false, notify = false },
   performance = {
     rtp = {
       disabled_plugins = {
