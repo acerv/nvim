@@ -12,12 +12,41 @@ vim.g.lsp_servers = {
       '--rename-file-limit=0',
       '--background-index',
       '--background-index-priority=normal',
+      '--query-driver=/usr/bin/gcc*,/usr/bin/g++*,/bin/gcc*,/bin/g++*',
     },
     root_markers = {
-      'compile_flags.txt',
-      '.git',
+      { 'compile_commands.json', 'compile_flags.txt', '.clangd' },
+      { 'configure.ac', 'meson.build', '.git' },
+      { 'CMakeLists.txt', 'Makefile' },
     },
     filetypes = { 'c', 'cpp', 'objc', 'objcpp' },
+    before_init = function(init_params, config)
+      local root = config.root_dir or vim.fn.getcwd()
+      local flags = { '-I' .. root }
+
+      for _, dir in ipairs { 'include', 'inc', 'src', 'lib', 'libs' } do
+        local path = root .. '/' .. dir
+        if vim.fn.isdirectory(path) == 1 then
+          table.insert(flags, '-I' .. path)
+        end
+      end
+
+      for _, parent in ipairs { 'lib', 'libs' } do
+        local parent_path = root .. '/' .. parent
+        if vim.fn.isdirectory(parent_path) == 1 then
+          for name, entry_type in vim.fs.dir(parent_path) do
+            if entry_type == 'directory' then
+              local inc_path = parent_path .. '/' .. name .. '/include'
+              if vim.fn.isdirectory(inc_path) == 1 then
+                table.insert(flags, '-I' .. inc_path)
+              end
+            end
+          end
+        end
+      end
+
+      init_params.initializationOptions = vim.tbl_deep_extend('force', init_params.initializationOptions or {}, { fallbackFlags = flags })
+    end,
   },
   ['yaml-language-server'] = {
     cmd = { 'yaml-language-server', '--stdio' },
